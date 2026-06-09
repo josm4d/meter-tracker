@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meter">
+<meta name="theme-color" content="#0e1117">
+<title>Electricity Meter Tracker</title>
+<style>
+  :root{
+    --bg:#0e1117; --bg-soft:#151b24; --panel:#1a212c; --panel-2:#202a37;
+    --line:#2a3543; --line-soft:#222c3a;
+    --txt:#e6edf3; --txt-dim:#8a97a8; --txt-faint:#5b6675;
+    --accent:#ffc233; --accent-2:#7ee787; --accent-3:#58a6ff;
+    --warn:#ff7b72; --good:#7ee787;
+    --t1:#7ee787; --t2:#ffc233; --t3:#ff7b72;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 600px at 80% -10%, rgba(255,194,51,.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(88,166,255,.06), transparent 55%),
+      var(--bg);
+    color:var(--txt); font-family:var(--sans); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:calc(28px + env(safe-area-inset-top)) 18px calc(80px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header.app{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    margin-bottom:26px;border-bottom:1px solid var(--line-soft);padding-bottom:18px}
+  .brand h1{font-size:23px;margin:0;letter-spacing:.2px;font-weight:650;display:flex;align-items:center;gap:10px}
+  .bolt{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,var(--accent),#e0a015);border-radius:8px;color:#1a1206;
+    font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(255,194,51,.28)}
+  .brand p{margin:5px 0 0;color:var(--txt-dim);font-size:13px}
+  .topbtns{display:flex;gap:8px;flex-wrap:wrap}
+  button,.btn{font-family:var(--sans);font-size:13px;cursor:pointer;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel-2);color:var(--txt);padding:8px 13px;transition:.15s;font-weight:500}
+  button:hover,.btn:hover{border-color:var(--txt-faint);background:#26313f}
+  button.primary{background:linear-gradient(160deg,var(--accent),#e8ad1e);color:#1a1206;border:none;font-weight:650}
+  button.primary:hover{filter:brightness(1.06)}
+  button.ghost{background:transparent}
+  button.danger{color:var(--warn);border-color:#43292a}
+  button.danger:hover{background:#2a1b1c}
+  .grid{display:grid;gap:18px}
+  .cards{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:880px){.cards{grid-template-columns:repeat(2,1fr)}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg-soft));border:1px solid var(--line-soft);border-radius:14px;padding:16px 16px 14px}
+  .card .label{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--txt-dim);font-weight:600}
+  .card .big{font-family:var(--mono);font-size:25px;font-weight:600;margin-top:7px;letter-spacing:-.5px}
+  .card .unit{font-size:13px;color:var(--txt-faint);font-weight:500;font-family:var(--sans)}
+  .card .sub{font-size:12px;color:var(--txt-dim);margin-top:5px}
+  .card.hero{grid-column:span 2}
+  .card.hero .big{font-size:34px;color:var(--accent)}
+  .panel{background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:16px;padding:20px;margin-top:18px}
+  .panel h2{font-size:15px;margin:0 0 14px;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .panel h2 .tag{font-size:11px;color:var(--txt-faint);font-weight:500}
+  .form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+  input,select{font-family:var(--mono);font-size:14px;color:var(--txt);background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;padding:9px 11px;outline:none;transition:.15s}
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,194,51,.12)}
+  input.reading{font-size:18px;width:170px;letter-spacing:.5px}
+  .chk{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:13px;color:var(--txt-dim);cursor:pointer;
+    padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);user-select:none}
+  .chk input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+  .chk.on{border-color:var(--accent);color:var(--accent)}
+  .hint{color:var(--txt-faint);font-size:12px;margin-top:8px;font-family:var(--sans)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:right;padding:10px 10px;border-bottom:1px solid var(--line-soft)}
+  th{color:var(--txt-dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  td{font-family:var(--mono)}
+  td.note{font-family:var(--sans);color:var(--txt-dim);max-width:160px}
+  tr.editing td{background:rgba(255,194,51,.06)}
+  tr:hover td{background:rgba(255,255,255,.018)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-family:var(--sans);font-weight:600}
+  .pill.high{background:rgba(255,123,114,.14);color:var(--warn)}
+  .pill.low{background:rgba(126,231,135,.13);color:var(--good)}
+  .pill.norm{background:rgba(138,151,168,.12);color:var(--txt-dim)}
+  .pill.cyc{background:rgba(88,166,255,.16);color:var(--accent-3);margin-left:6px}
+  .rowbtn{padding:4px 8px;font-size:12px}
+  canvas{width:100%;display:block;border-radius:10px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--txt-dim);margin-top:10px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .empty{color:var(--txt-faint);text-align:center;padding:30px 10px;font-size:14px}
+  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+  .muted{color:var(--txt-dim)}
+  /* cycle panel */
+  .cyc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+  .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--txt-dim);font-weight:600}
+  .stat .v{font-family:var(--mono);font-size:20px;margin-top:4px}
+  .stat .v small{font-size:12px;color:var(--txt-faint);font-family:var(--sans)}
+  .tierbar-wrap{margin-top:6px}
+  .tierbar{position:relative;height:34px;border-radius:8px;overflow:hidden;display:flex;border:1px solid var(--line)}
+  .tierzone{height:100%}
+  .tierfill{position:absolute;top:0;left:0;height:100%;background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.30));
+    border-right:2px solid #fff;box-shadow:0 0 12px rgba(255,255,255,.25);transition:width .3s}
+  .tiertick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent-3)}
+  .tierticklabel{position:absolute;top:-18px;transform:translateX(-50%);font-size:10px;color:var(--accent-3);font-family:var(--sans);white-space:nowrap}
+  .tierlabels{display:flex;justify-content:space-between;font-size:10px;color:var(--txt-faint);margin-top:6px;font-family:var(--mono)}
+  .cyc-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--txt-dim);margin-top:12px}
+  .cyc-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  dialog{border:none;border-radius:14px;background:var(--bg-soft);color:var(--txt);padding:0;max-width:460px;width:92%}
+  dialog::backdrop{background:rgba(5,8,12,.6)}
+  .dlg-body{padding:22px}
+  .dlg-body h3{margin:0 0 6px;font-size:16px}
+  .tierline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt-dim);margin:8px 0}
+  .tierline .sw{width:10px;height:10px;border-radius:3px}
+  .seg{display:flex;gap:6px;margin-top:6px}
+  .seg button{flex:1}
+  .seg button.active{border-color:var(--accent);color:var(--accent)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--panel-2);border:1px solid var(--line);padding:11px 18px;border-radius:10px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app">
+    <div class="brand">
+      <h1><span class="bolt">&#9889;</span> Meter Tracker</h1>
+      <p>Log readings, monitor your billing cycle, and track cost across tiers</p>
+    </div>
+    <div class="topbtns">
+      <button class="ghost" id="btnSettings">Tariff &amp; settings</button>
+      <button class="ghost" id="btnExport">Export</button>
+      <button class="ghost" id="btnImport">Import</button>
+      <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+    </div>
+  </header>
+
+  <div class="grid cards" id="cards"></div>
+
+  <!-- CURRENT BILLING CYCLE -->
+  <div class="panel" id="cyclePanel" style="display:none">
+    <h2>Current billing cycle <span class="tag" id="cycleSpan"></span></h2>
+    <div id="cycleBody"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Add reading <span class="tag">date/time is editable; mark the meter-read date as a billing reading</span></h2>
+    <div class="form-row">
+      <div class="field">
+        <label>Meter reading (kWh)</label>
+        <input type="number" step="0.01" inputmode="decimal" class="reading" id="inReading" placeholder="e.g. 14820.5">
+      </div>
+      <div class="field">
+        <label>Date &amp; time of reading</label>
+        <input type="datetime-local" id="inWhen">
+      </div>
+      <div class="field" style="flex:1;min-width:150px">
+        <label>Note (optional)</label>
+        <input type="text" id="inNote" style="font-family:var(--sans);width:100%" placeholder="e.g. after AC service">
+      </div>
+      <label class="chk" id="inCycleWrap" title="Tick this for the reading on your utility bill / meter-read date. It resets the tier count.">
+        <input type="checkbox" id="inCycle"> Billing-cycle reading
+      </label>
+      <button class="primary" id="btnAdd">Add reading</button>
+    </div>
+    <div class="hint" id="addHint"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Consumption trend <span class="tag" id="chartUnitTag"></span></h2>
+    <div class="seg" style="max-width:360px;margin-bottom:14px">
+      <button data-metric="daily" class="active">Daily kWh</button>
+      <button data-metric="rate">Average kW</button>
+      <button data-metric="cost">Daily cost</button>
+    </div>
+    <canvas id="chart" height="260"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--accent)"></i>Per-interval value</span>
+      <span><i style="background:var(--accent-3)"></i>Running average</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Reading log <span class="tag" id="logCount"></span></h2>
+    <div style="overflow-x:auto">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Date / time</th><th>Reading</th><th>Used</th><th>Interval</th>
+            <th>Avg power</th><th>&#8776; Daily</th><th>&#8776; Monthly</th>
+            <th>Proj. bill</th><th>vs avg</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="emptyState">No readings yet. Add your first meter reading above to start tracking.</div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<dialog id="dlgSettings">
+  <div class="dlg-body">
+    <h3>Tariff &amp; settings</h3>
+    <p class="muted" style="font-size:13px;margin:0 0 14px">Tiers apply per billing cycle and reset at each billing-cycle reading.</p>
+    <div class="settings-grid">
+      <div class="field"><label>Currency symbol</label><input type="text" id="setCur" maxlength="6"></div>
+      <div class="field"><label>Fixed monthly fee</label><input type="number" step="0.01" id="setFixed"></div>
+      <div class="field"><label>Cycle length (days)</label><input type="number" step="1" id="setDays"></div>
+    </div>
+    <div class="tierline"><span class="sw" style="background:var(--t1)"></span> Tier 1 &mdash; first</div>
+    <div class="settings-grid">
+      <div class="field"><label>Tier 1 limit (kWh)</label><input type="number" step="1" id="setL1"></div>
+      <div class="field"><label>Tier 1 rate</label><input type="number" step="0.0001" id="setR1"></div>
+    </div>
+    <div class="tierline"><span class="sw" style="background:var(--t2)"></span> Tier 2 &mdash; next</div>
+    <div class="settings-grid">
+      <div class="field"><label>Tier 2 limit (kWh)</label><input type="number" step="1" id="setL2"></div>
+      <div class="field"><label>Tier 2 rate</label><input type="number" step="0.0001" id="setR2"></div>
+    </div>
+    <div class="tierline"><span class="sw" style="background:var(--t3)"></span> Tier 3 &mdash; everything above</div>
+    <div class="settings-grid">
+      <div class="field"><label>Tier 3 rate</label><input type="number" step="0.0001" id="setR3"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:20px">
+      <button class="danger" id="btnClearAll">Clear all data</button>
+      <div style="display:flex;gap:8px">
+        <button class="ghost" id="btnCloseSettings">Cancel</button>
+        <button class="primary" id="btnSaveSettings">Save</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- EDIT READING -->
+<dialog id="dlgEdit">
+  <div class="dlg-body">
+    <h3>Edit reading</h3>
+    <p class="muted" style="font-size:13px;margin:0 0 16px">Correct the value, time, type, or note. Everything recalculates instantly.</p>
+    <div class="field" style="margin-bottom:12px"><label>Meter reading (kWh)</label><input type="number" step="0.01" id="edReading"></div>
+    <div class="field" style="margin-bottom:12px"><label>Date &amp; time</label><input type="datetime-local" id="edWhen"></div>
+    <div class="field" style="margin-bottom:12px"><label>Note</label><input type="text" id="edNote" style="font-family:var(--sans)"></div>
+    <label class="chk" id="edCycleWrap" style="margin-bottom:4px"><input type="checkbox" id="edCycle"> Billing-cycle reading (resets tiers)</label>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:20px">
+      <button class="danger" id="btnEditDelete">Delete</button>
+      <div style="display:flex;gap:8px">
+        <button class="ghost" id="btnEditCancel">Cancel</button>
+        <button class="primary" id="btnEditSave">Save changes</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const LS_KEY = "meter_tracker_v3";
+const DEFAULTS = {
+  currency:"Afl.", fixed:12.50, days:31,
+  tiers:[ {limit:500,rate:0.3431}, {limit:500,rate:0.3531}, {limit:null,rate:0.4645} ]
+};
+let state = load();
+let editingId = null;
+
+function load(){
+  for(const key of [LS_KEY,"meter_tracker_v2","meter_tracker_v1"]){
+    try{ const raw=localStorage.getItem(key); if(!raw) continue;
+      const p=JSON.parse(raw);
+      return {settings:{...DEFAULTS,...(p.settings||{}),tiers:(p.settings&&p.settings.tiers)||DEFAULTS.tiers}, readings:p.readings||[]};
+    }catch(e){}
+  }
+  return { settings:{...DEFAULTS}, readings:[] };
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+const $ = s => document.querySelector(s);
+const fmt = (n,d=2) => (n==null||isNaN(n)) ? "–" : Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const cur = n => state.settings.currency + " " + fmt(n,2);
+function localInput(d){const p=x=>String(x).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;}
+function prettyDate(ts){const d=new Date(ts);
+  return d.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"2-digit"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});}
+function shortDate(ts){return new Date(ts).toLocaleDateString(undefined,{day:"2-digit",month:"short"});}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2200);}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function tieredCost(kwh){
+  let rem=Math.max(0,kwh||0),cost=0;
+  for(const t of state.settings.tiers){ if(rem<=0)break;
+    const lim=(t.limit==null)?Infinity:t.limit; const take=Math.min(rem,lim);
+    cost+=take*t.rate; rem-=take; }
+  return cost;
+}
+function monthlyBill(kwh){ return tieredCost(kwh)+Number(state.settings.fixed||0); }
+function effRate(kwh){ return kwh>0?tieredCost(kwh)/kwh:0; }
+function tierOf(kwh){ // 1,2,3 based on cumulative position
+  const t=state.settings.tiers; const c1=t[0].limit, c2=c1+t[1].limit;
+  if(kwh<=c1)return 1; if(kwh<=c2)return 2; return 3;
+}
+
+function computeIntervals(){
+  const r=[...state.readings].sort((a,b)=>a.ts-b.ts),out=[];
+  for(let i=0;i<r.length;i++){const c=r[i];
+    if(i===0){out.push({...c,used:null});continue;}
+    const prev=r[i-1];
+    const used=c.value-prev.value, hours=(c.ts-prev.ts)/3.6e6;
+    const kw=hours>0?used/hours:null;
+    const daily=kw==null?null:kw*24, monthly=kw==null?null:kw*24*state.settings.days;
+    const projBill=monthly==null?null:monthlyBill(monthly), projDaily=projBill==null?null:projBill/state.settings.days;
+    out.push({...c,prevValue:prev.value,used,hours,kw,daily,monthly,projBill,projDaily});
+  }
+  return out;
+}
+function withRunningAvg(rows){
+  const valid=rows.filter(x=>x.daily!=null);
+  return rows.map(x=>{ if(x.daily==null)return{...x,runAvg:null,flag:null};
+    const upto=valid.slice(0,valid.indexOf(x)+1); const avg=upto.reduce((a,b)=>a+b.daily,0)/upto.length;
+    let flag="norm",dev=avg>0?(x.daily-avg)/avg:0; if(dev>0.15)flag="high";else if(dev<-0.15)flag="low";
+    return{...x,runAvg:avg,flag,dev}; });
+}
+
+/* ----- cycle analysis ----- */
+function analyzeCycle(rows){
+  if(rows.length<2) return null;
+  let startIdx=-1;
+  for(let i=rows.length-1;i>=0;i--){ if(rows[i].cycle){ startIdx=i; break; } }
+  const implicit = startIdx===-1;
+  if(implicit) startIdx=0;
+  const start=rows[startIdx], end=rows[rows.length-1];
+  if(end===start) return null;
+  const toDate=end.value-start.value;
+  const daysElapsed=(end.ts-start.ts)/86400000;
+  const nominal=state.settings.days;
+  const frac=daysElapsed>0?daysElapsed/nominal:0;
+  const projTotal=frac>0?toDate/frac:toDate;
+  const daysRemaining=Math.max(0,nominal-daysElapsed);
+  return {start,end,implicit,toDate,daysElapsed,daysRemaining,nominal,projTotal,
+    costToDate:monthlyBill(toDate), projBill:monthlyBill(projTotal),
+    tierNow:tierOf(toDate), tierProj:tierOf(projTotal), effProj:effRate(projTotal)};
+}
+
+function renderCycle(rows){
+  const panel=$("#cyclePanel"), body=$("#cycleBody"), span=$("#cycleSpan");
+  const c=analyzeCycle(rows);
+  if(!c){ panel.style.display="none"; return; }
+  panel.style.display="block";
+  span.textContent = c.implicit
+    ? "no billing reading marked — using first reading as start"
+    : `started ${shortDate(c.start.ts)}`;
+
+  const t=state.settings.tiers, c1=t[0].limit, c2=c1+t[1].limit;
+  const maxScale=Math.max(c.projTotal, c2)*1.08 || c2;
+  const pct=v=>Math.min(100,(v/maxScale)*100);
+  const z1=pct(c1), z2=pct(c2)-pct(c1), z3=100-pct(c2);
+
+  body.innerHTML=`
+    <div class="cyc-grid">
+      <div class="stat"><div class="k">Used this cycle</div><div class="v">${fmt(c.toDate,1)} <small>kWh</small></div></div>
+      <div class="stat"><div class="k">Cycle day</div><div class="v">${fmt(c.daysElapsed,1)} <small>of ${c.nominal} &middot; ${fmt(c.daysRemaining,1)} left</small></div></div>
+      <div class="stat"><div class="k">Cost so far</div><div class="v">${cur(c.costToDate)} <small>incl. fee</small></div></div>
+      <div class="stat"><div class="k">Now in</div><div class="v" style="color:${c.tierNow===3?'var(--t3)':c.tierNow===2?'var(--t2)':'var(--t1)'}">Tier ${c.tierNow}</div></div>
+      <div class="stat"><div class="k">Projected total</div><div class="v">${fmt(c.projTotal,0)} <small>kWh</small></div></div>
+      <div class="stat"><div class="k">Projected bill</div><div class="v" style="color:var(--accent)">${cur(c.projBill)}</div></div>
+    </div>
+    <div class="tierbar-wrap">
+      <div class="tierbar">
+        <div class="tierzone" style="width:${z1}%;background:rgba(126,231,135,.20)"></div>
+        <div class="tierzone" style="width:${z2}%;background:rgba(255,194,51,.20)"></div>
+        <div class="tierzone" style="width:${z3}%;background:rgba(255,123,114,.20)"></div>
+        <div class="tierfill" style="width:${pct(c.projTotal)}%"></div>
+        <div class="tiertick" style="left:${pct(c.toDate)}%">
+          <span class="tierticklabel" style="left:0">now ${fmt(c.toDate,0)}</span>
+        </div>
+      </div>
+      <div class="tierlabels"><span>0</span><span>${c1} (T1)</span><span>${c2} (T2)</span><span>${fmt(maxScale,0)}</span></div>
+    </div>
+    <div class="cyc-legend">
+      <span><i style="background:rgba(126,231,135,.6)"></i>Tier 1 &le;${c1} @ ${fmt(t[0].rate,4)}</span>
+      <span><i style="background:rgba(255,194,51,.6)"></i>Tier 2 &le;${c2} @ ${fmt(t[1].rate,4)}</span>
+      <span><i style="background:rgba(255,123,114,.6)"></i>Tier 3 @ ${fmt(t[2].rate,4)}</span>
+      <span><i style="background:#fff"></i>Projected fill</span>
+      <span><i style="background:var(--accent-3)"></i>Used so far</span>
+    </div>
+    <div class="hint" style="margin-top:12px">
+      ${c.implicit?"Tip: tick &ldquo;Billing-cycle reading&rdquo; on your meter-read date so tiers reset at the right point. ":""}
+      Projection scales your current pace (${fmt(c.toDate,1)} kWh in ${fmt(c.daysElapsed,1)} days) to the full ${c.nominal}-day cycle. Blended rate at that level: ${state.settings.currency} ${fmt(c.effProj,4)}/kWh.
+    </div>`;
+}
+
+/* ----- cards ----- */
+function renderCards(rows){
+  const last=rows.filter(x=>x.used!=null).slice(-1)[0];
+  const valid=rows.filter(x=>x.daily!=null);
+  const lifeAvg=valid.length?valid.reduce((a,b)=>a+b.daily,0)/valid.length:null;
+  const cont=$("#cards");
+  if(!last){ cont.innerHTML=`<div class="card hero"><div class="label">Latest usage</div>
+    <div class="big">–</div><div class="sub">Add two readings to see your consumption rate.</div></div>
+    <div class="card"><div class="label">Avg power</div><div class="big">–</div></div>
+    <div class="card"><div class="label">Daily est.</div><div class="big">–</div></div>`; return; }
+  cont.innerHTML=`
+    <div class="card hero"><div class="label">Latest interval &mdash; used</div>
+      <div class="big">${fmt(last.used)} <span class="unit">kWh</span></div>
+      <div class="sub">over ${fmt(last.hours,1)} h &middot; ${prettyDate(last.ts)}</div></div>
+    <div class="card"><div class="label">Avg power</div><div class="big">${fmt(last.kw,3)}<span class="unit"> kW</span></div>
+      <div class="sub">&#8776; ${fmt(last.kw)} kWh / hour</div></div>
+    <div class="card"><div class="label">Daily estimate</div><div class="big">${fmt(last.daily,1)}<span class="unit"> kWh</span></div>
+      <div class="sub">${cur(last.projDaily)} / day</div></div>
+    <div class="card"><div class="label">Monthly est. (${state.settings.days}d)</div><div class="big">${fmt(last.monthly,0)}<span class="unit"> kWh</span></div>
+      <div class="sub">at this single-interval pace</div></div>
+    <div class="card"><div class="label">Hourly estimate</div><div class="big">${fmt(last.kw,2)}<span class="unit"> kWh</span></div>
+      <div class="sub">at the latest rate</div></div>
+    <div class="card"><div class="label">Lifetime daily avg</div><div class="big">${fmt(lifeAvg,1)}<span class="unit"> kWh</span></div>
+      <div class="sub">${valid.length} interval${valid.length===1?"":"s"} logged</div></div>
+    <div class="card"><div class="label">Latest vs avg</div>
+      <div class="big" style="color:${last.daily>lifeAvg?'var(--warn)':'var(--good)'}">${lifeAvg?(last.daily>=lifeAvg?'+':'')+fmt((last.daily-lifeAvg)/lifeAvg*100,0):'0'}<span class="unit"> %</span></div>
+      <div class="sub">${last.daily>lifeAvg?'above':'below'} your average</div></div>
+    <div class="card"><div class="label">Total recorded</div><div class="big">${fmt(valid.reduce((a,b)=>a+b.used,0),0)}<span class="unit"> kWh</span></div>
+      <div class="sub">since first reading</div></div>`;
+}
+
+/* ----- table ----- */
+function renderTable(rows){
+  const body=$("#tblBody"); body.innerHTML="";
+  $("#emptyState").style.display=rows.length?"none":"block";
+  $("#logCount").textContent=rows.length?`${rows.length} reading${rows.length===1?"":"s"}`:"";
+  [...rows].reverse().forEach(x=>{
+    const tr=document.createElement("tr"); if(x.id===editingId)tr.className="editing";
+    const pill=x.flag?`<span class="pill ${x.flag}">${x.flag==="high"?"high":x.flag==="low"?"low":"normal"}${x.dev!=null?" "+(x.dev>=0?'+':'')+fmt(x.dev*100,0)+'%':''}</span>`:"";
+    const cyc=x.cycle?`<span class="pill cyc">cycle</span>`:"";
+    tr.innerHTML=`
+      <td>${prettyDate(x.ts)}${cyc}${x.note?`<div class="note" style="font-size:11px">${escapeHtml(x.note)}</div>`:""}</td>
+      <td>${fmt(x.value)}</td>
+      <td>${x.used==null?'<span class="muted">first</span>':fmt(x.used)}</td>
+      <td>${x.hours==null?'–':fmt(x.hours,1)+' h'}</td>
+      <td>${x.kw==null?'–':fmt(x.kw,3)+' kW'}</td>
+      <td>${x.daily==null?'–':fmt(x.daily,1)}</td>
+      <td>${x.monthly==null?'–':fmt(x.monthly,0)}</td>
+      <td>${x.projBill==null?'–':cur(x.projBill)}</td>
+      <td>${pill||'–'}</td>
+      <td style="white-space:nowrap"><button class="rowbtn ghost" data-edit="${x.id}">Edit</button></td>`;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
+}
+
+/* ----- chart ----- */
+let chartMetric="daily";
+function renderChart(rows){
+  const canvas=$("#chart"),ctx=canvas.getContext("2d");
+  const dpr=window.devicePixelRatio||1,cssW=canvas.clientWidth,cssH=260;
+  canvas.width=cssW*dpr;canvas.height=cssH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);
+  const padL=46,padR=14,padT=14,padB=28,W=cssW-padL-padR,H=cssH-padT-padB;
+  const valOf=p=>chartMetric==="rate"?p.kw:chartMetric==="cost"?p.projDaily:p.daily;
+  const pts=rows.filter(p=>valOf(p)!=null);
+  const tag={daily:"daily kWh per interval",rate:"average kW per interval",cost:state.settings.currency+" projected per day"}[chartMetric];
+  $("#chartUnitTag").textContent=pts.length?tag:"";
+  if(!pts.length){ctx.fillStyle="#5b6675";ctx.font="13px sans-serif";ctx.textAlign="center";
+    ctx.fillText("Not enough data yet — add at least two readings.",cssW/2,cssH/2);return;}
+  const vals=pts.map(valOf),maxV=Math.max(...vals,0)*1.15||1;
+  const x=i=>pts.length===1?padL+W/2:padL+(i/(pts.length-1))*W, y=v=>padT+H-(v/maxV)*H;
+  ctx.strokeStyle="#222c3a";ctx.fillStyle="#5b6675";ctx.font="11px ui-monospace,monospace";ctx.textAlign="right";
+  for(let g=0;g<=4;g++){const v=maxV*g/4,yy=y(v);ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(cssW-padR,yy);ctx.stroke();
+    ctx.fillText(chartMetric==="cost"?fmt(v,1):fmt(v,maxV<5?2:0),padL-8,yy+3);}
+  let cum=0;const avg=vals.map((v,i)=>{cum+=v;return cum/(i+1);});
+  ctx.strokeStyle="#58a6ff";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();
+  avg.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();ctx.setLineDash([]);
+  const grad=ctx.createLinearGradient(0,padT,0,padT+H);grad.addColorStop(0,"rgba(255,194,51,.28)");grad.addColorStop(1,"rgba(255,194,51,0)");
+  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+  ctx.lineTo(x(vals.length-1),padT+H);ctx.lineTo(x(0),padT+H);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle="#ffc233";ctx.lineWidth=2;vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
+  vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(i),y(v),3.2,0,7);ctx.fillStyle="#ffc233";ctx.fill();ctx.strokeStyle="#0e1117";ctx.lineWidth=1.5;ctx.stroke();});
+  ctx.fillStyle="#5b6675";ctx.font="10px sans-serif";ctx.textAlign="center";
+  const idxs=pts.length<=3?pts.map((_,i)=>i):[0,Math.floor((pts.length-1)/2),pts.length-1];
+  idxs.forEach(i=>ctx.fillText(shortDate(pts[i].ts),x(i),padT+H+18));
+}
+
+function render(){
+  const rows=withRunningAvg(computeIntervals());
+  renderCards(rows);renderCycle(rows);renderTable(rows);renderChart(rows);
+}
+
+/* ----- add ----- */
+function resetForm(){$("#inReading").value="";$("#inNote").value="";$("#inWhen").value=localInput(new Date());
+  $("#inCycle").checked=false;$("#inCycleWrap").classList.remove("on");refreshAddHint();}
+function refreshAddHint(){
+  const last=[...state.readings].sort((a,b)=>a.ts-b.ts).slice(-1)[0];
+  $("#addHint").textContent=last
+    ?`Last reading: ${fmt(last.value)} kWh on ${prettyDate(last.ts)}. Tick the box if this is your billing meter-read.`
+    :"This is your first reading — it sets the baseline. Tick the box if it is also your billing-cycle start.";
+}
+$("#inCycle").addEventListener("change",e=>$("#inCycleWrap").classList.toggle("on",e.target.checked));
+$("#btnAdd").onclick=()=>{
+  const val=parseFloat($("#inReading").value),whenStr=$("#inWhen").value;
+  if(isNaN(val)){toast("Enter a meter reading");return;}
+  if(!whenStr){toast("Pick a date and time");return;}
+  const ts=new Date(whenStr).getTime();
+  const prev=[...state.readings].sort((a,b)=>a.ts-b.ts).filter(r=>r.ts<ts).slice(-1)[0];
+  if(prev&&val<prev.value&&!confirm(`This reading (${fmt(val)}) is lower than the previous one (${fmt(prev.value)}). Save anyway?`))return;
+  state.readings.push({id:crypto.randomUUID(),value:val,ts,note:$("#inNote").value.trim(),cycle:$("#inCycle").checked});
+  save();render();resetForm();toast($("#inCycle").checked?"Billing reading added":"Reading added");
+};
+
+/* ----- edit ----- */
+const dlgEdit=$("#dlgEdit");
+$("#edCycle").addEventListener("change",e=>$("#edCycleWrap").classList.toggle("on",e.target.checked));
+function openEdit(id){
+  const r=state.readings.find(x=>x.id===id);if(!r)return; editingId=id;
+  $("#edReading").value=r.value;$("#edWhen").value=localInput(new Date(r.ts));$("#edNote").value=r.note||"";
+  $("#edCycle").checked=!!r.cycle;$("#edCycleWrap").classList.toggle("on",!!r.cycle);
+  render();dlgEdit.showModal();
+}
+$("#btnEditCancel").onclick=()=>{editingId=null;dlgEdit.close();render();};
+$("#btnEditSave").onclick=()=>{
+  const r=state.readings.find(x=>x.id===editingId);if(!r)return;
+  const v=parseFloat($("#edReading").value),t=new Date($("#edWhen").value).getTime();
+  if(isNaN(v)||isNaN(t)){toast("Invalid value, not saved");return;}
+  r.value=v;r.ts=t;r.note=$("#edNote").value.trim();r.cycle=$("#edCycle").checked;
+  save();editingId=null;dlgEdit.close();render();refreshAddHint();toast("Reading updated");
+};
+$("#btnEditDelete").onclick=()=>{ if(!editingId)return;
+  if(confirm("Delete this reading?")){state.readings=state.readings.filter(r=>r.id!==editingId);
+    save();editingId=null;dlgEdit.close();render();refreshAddHint();toast("Reading deleted");}};
+dlgEdit.addEventListener("close",()=>{editingId=null;render();});
+
+/* ----- chart toggle ----- */
+document.querySelectorAll(".seg [data-metric]").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".seg [data-metric]").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");chartMetric=b.dataset.metric;render();});
+
+/* ----- settings ----- */
+const dlg=$("#dlgSettings");
+$("#btnSettings").onclick=()=>{const s=state.settings;
+  $("#setCur").value=s.currency;$("#setFixed").value=s.fixed;$("#setDays").value=s.days;
+  $("#setL1").value=s.tiers[0].limit;$("#setR1").value=s.tiers[0].rate;
+  $("#setL2").value=s.tiers[1].limit;$("#setR2").value=s.tiers[1].rate;$("#setR3").value=s.tiers[2].rate;
+  dlg.showModal();};
+$("#btnCloseSettings").onclick=()=>dlg.close();
+$("#btnSaveSettings").onclick=()=>{const s=state.settings;
+  s.currency=$("#setCur").value||"Afl.";s.fixed=parseFloat($("#setFixed").value)||0;
+  s.days=Math.max(1,parseInt($("#setDays").value)||31);
+  s.tiers=[{limit:parseFloat($("#setL1").value)||0,rate:parseFloat($("#setR1").value)||0},
+    {limit:parseFloat($("#setL2").value)||0,rate:parseFloat($("#setR2").value)||0},
+    {limit:null,rate:parseFloat($("#setR3").value)||0}];
+  save();render();refreshAddHint();dlg.close();toast("Settings saved");};
+$("#btnClearAll").onclick=()=>{if(confirm("Delete ALL readings? This cannot be undone.")){
+  state.readings=[];save();render();refreshAddHint();dlg.close();toast("All data cleared");}};
+
+/* ----- export / import ----- */
+$("#btnExport").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="meter-readings-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("Exported JSON backup");};
+$("#btnImport").onclick=()=>$("#fileImport").click();
+$("#fileImport").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const p=JSON.parse(rd.result);if(!p.readings)throw 0;
+    state.settings={...DEFAULTS,...(p.settings||{}),tiers:(p.settings&&p.settings.tiers)||DEFAULTS.tiers};
+    state.readings=p.readings;save();render();refreshAddHint();toast("Data imported");}
+    catch(err){toast("Could not read that file");}e.target.value="";};rd.readAsText(f);};
+
+window.addEventListener("resize",render);
+resetForm();render();
+</script>
+</body>
+</html>
