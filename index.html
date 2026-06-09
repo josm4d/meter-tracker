@@ -28,12 +28,12 @@
       var(--bg);
     color:var(--txt); font-family:var(--sans); line-height:1.5;
     -webkit-font-smoothing:antialiased;
-    padding:calc(28px + env(safe-area-inset-top)) 18px calc(80px + env(safe-area-inset-bottom));
+    padding:calc(24px + env(safe-area-inset-top)) 16px calc(70px + env(safe-area-inset-bottom));
   }
   .wrap{max-width:1080px;margin:0 auto}
-  header.app{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
-    margin-bottom:26px;border-bottom:1px solid var(--line-soft);padding-bottom:18px}
-  .brand h1{font-size:23px;margin:0;letter-spacing:.2px;font-weight:650;display:flex;align-items:center;gap:10px}
+  header.app{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    margin-bottom:22px;border-bottom:1px solid var(--line-soft);padding-bottom:16px}
+  .brand h1{font-size:22px;margin:0;letter-spacing:.2px;font-weight:650;display:flex;align-items:center;gap:10px}
   .bolt{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;
     background:linear-gradient(160deg,var(--accent),#e0a015);border-radius:8px;color:#1a1206;
     font-weight:800;font-size:17px;box-shadow:0 4px 14px rgba(255,194,51,.28)}
@@ -47,19 +47,31 @@
   button.ghost{background:transparent}
   button.danger{color:var(--warn);border-color:#43292a}
   button.danger:hover{background:#2a1b1c}
-  .grid{display:grid;gap:18px}
+
+  /* collapsible section */
+  details.sec{background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:16px;margin-top:16px;overflow:hidden}
+  details.sec>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:10px;
+    font-size:15px;font-weight:600;letter-spacing:.2px;user-select:none;transition:.15s}
+  details.sec>summary::-webkit-details-marker{display:none}
+  details.sec>summary:hover{background:rgba(255,255,255,.02)}
+  details.sec>summary .stitle{flex-shrink:0}
+  details.sec>summary .tag{font-size:11px;color:var(--txt-faint);font-weight:500;flex:1;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  details.sec>summary .chev{margin-left:auto;color:var(--txt-faint);transition:transform .2s;font-size:13px;flex-shrink:0}
+  details.sec[open]>summary .chev{transform:rotate(180deg)}
+  .sec-body{padding:0 18px 18px}
+
+  .grid{display:grid;gap:16px}
   .cards{grid-template-columns:repeat(4,1fr)}
   @media(max-width:880px){.cards{grid-template-columns:repeat(2,1fr)}}
-  .card{background:linear-gradient(180deg,var(--panel),var(--bg-soft));border:1px solid var(--line-soft);border-radius:14px;padding:16px 16px 14px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg-soft));border:1px solid var(--line-soft);border-radius:14px;padding:15px 15px 13px}
   .card .label{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--txt-dim);font-weight:600}
-  .card .big{font-family:var(--mono);font-size:25px;font-weight:600;margin-top:7px;letter-spacing:-.5px}
+  .card .big{font-family:var(--mono);font-size:24px;font-weight:600;margin-top:7px;letter-spacing:-.5px}
   .card .unit{font-size:13px;color:var(--txt-faint);font-weight:500;font-family:var(--sans)}
   .card .sub{font-size:12px;color:var(--txt-dim);margin-top:5px}
   .card.hero{grid-column:span 2}
-  .card.hero .big{font-size:34px;color:var(--accent)}
-  .panel{background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:16px;padding:20px;margin-top:18px}
-  .panel h2{font-size:15px;margin:0 0 14px;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .panel h2 .tag{font-size:11px;color:var(--txt-faint);font-weight:500}
+  .card.hero .big{font-size:32px;color:var(--accent)}
+
   .form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
   .field{display:flex;flex-direction:column;gap:5px}
   .field label{font-size:11px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
@@ -69,11 +81,12 @@
   input.reading{font-size:18px;width:170px;letter-spacing:.5px}
   .chk{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:13px;color:var(--txt-dim);cursor:pointer;
     padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);user-select:none}
-  .chk input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+  .chk input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
   .chk.on{border-color:var(--accent);color:var(--accent)}
-  .hint{color:var(--txt-faint);font-size:12px;margin-top:8px;font-family:var(--sans)}
+  .hint{color:var(--txt-faint);font-size:12px;margin-top:10px;font-family:var(--sans)}
+
   table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{text-align:right;padding:10px 10px;border-bottom:1px solid var(--line-soft)}
+  th,td{text-align:right;padding:10px 9px;border-bottom:1px solid var(--line-soft)}
   th{color:var(--txt-dim);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
   th:first-child,td:first-child{text-align:left}
   td{font-family:var(--mono)}
@@ -86,14 +99,15 @@
   .pill.norm{background:rgba(138,151,168,.12);color:var(--txt-dim)}
   .pill.cyc{background:rgba(88,166,255,.16);color:var(--accent-3);margin-left:6px}
   .rowbtn{padding:4px 8px;font-size:12px}
+
   canvas{width:100%;display:block;border-radius:10px}
-  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--txt-dim);margin-top:10px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--txt-dim);margin-top:10px}
   .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
   .empty{color:var(--txt-faint);text-align:center;padding:30px 10px;font-size:14px}
   .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
   .muted{color:var(--txt-dim)}
-  /* cycle panel */
-  .cyc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+
+  .cyc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:18px}
   .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--txt-dim);font-weight:600}
   .stat .v{font-family:var(--mono);font-size:20px;margin-top:4px}
   .stat .v small{font-size:12px;color:var(--txt-faint);font-family:var(--sans)}
@@ -105,21 +119,47 @@
   .tiertick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--accent-3)}
   .tierticklabel{position:absolute;top:-18px;transform:translateX(-50%);font-size:10px;color:var(--accent-3);font-family:var(--sans);white-space:nowrap}
   .tierlabels{display:flex;justify-content:space-between;font-size:10px;color:var(--txt-faint);margin-top:6px;font-family:var(--mono)}
-  .cyc-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--txt-dim);margin-top:12px}
+  .cyc-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--txt-dim);margin-top:12px}
   .cyc-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
   dialog{border:none;border-radius:14px;background:var(--bg-soft);color:var(--txt);padding:0;max-width:460px;width:92%}
   dialog::backdrop{background:rgba(5,8,12,.6)}
   .dlg-body{padding:22px}
   .dlg-body h3{margin:0 0 6px;font-size:16px}
   .tierline{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--txt-dim);margin:8px 0}
   .tierline .sw{width:10px;height:10px;border-radius:3px}
-  .seg{display:flex;gap:6px;margin-top:6px}
-  .seg button{flex:1}
+  .seg{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .seg button{flex:1;min-width:90px}
   .seg button.active{border-color:var(--accent);color:var(--accent)}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
     background:var(--panel-2);border:1px solid var(--line);padding:11px 18px;border-radius:10px;
-    font-size:13px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+    font-size:13px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:50}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:560px){
+    body{padding:16px 11px calc(56px + env(safe-area-inset-bottom))}
+    .brand h1{font-size:19px}
+    .brand p{font-size:12px}
+    .topbtns{gap:6px;width:100%}
+    .topbtns button{flex:1;padding:8px 6px;font-size:12px}
+    details.sec>summary{padding:14px 14px;font-size:14px}
+    .sec-body{padding:0 14px 16px}
+    .cards{grid-template-columns:1fr 1fr;gap:11px}
+    .card{padding:13px 12px 11px}
+    .card .big{font-size:20px}
+    .card.hero .big{font-size:27px}
+    .form-row{flex-direction:column;align-items:stretch;gap:11px}
+    .form-row .field{width:100%}
+    input.reading{width:100%}
+    #btnAdd{width:100%;padding:12px}
+    .cyc-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .stat .v{font-size:17px}
+    th,td{padding:8px 6px;font-size:12px}
+    #tbl th:nth-child(4),#tbl td:nth-child(4),
+    #tbl th:nth-child(5),#tbl td:nth-child(5),
+    #tbl th:nth-child(7),#tbl td:nth-child(7){display:none}
+    .dlg-body{padding:18px}
+  }
 </style>
 </head>
 <body>
@@ -138,67 +178,77 @@
     </div>
   </header>
 
-  <div class="grid cards" id="cards"></div>
+  <!-- SNAPSHOT -->
+  <details class="sec" open id="secSnapshot">
+    <summary><span class="stitle">Latest snapshot</span><span class="tag" id="snapTag"></span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body"><div class="grid cards" id="cards"></div></div>
+  </details>
 
-  <!-- CURRENT BILLING CYCLE -->
-  <div class="panel" id="cyclePanel" style="display:none">
-    <h2>Current billing cycle <span class="tag" id="cycleSpan"></span></h2>
-    <div id="cycleBody"></div>
-  </div>
+  <!-- BILLING CYCLE -->
+  <details class="sec" open id="secCycle" style="display:none">
+    <summary><span class="stitle">Current billing cycle</span><span class="tag" id="cycleSpan"></span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body"><div id="cycleBody"></div></div>
+  </details>
 
-  <div class="panel">
-    <h2>Add reading <span class="tag">date/time is editable; mark the meter-read date as a billing reading</span></h2>
-    <div class="form-row">
-      <div class="field">
-        <label>Meter reading (kWh)</label>
-        <input type="number" step="0.01" inputmode="decimal" class="reading" id="inReading" placeholder="e.g. 14820.5">
+  <!-- ADD -->
+  <details class="sec" open id="secAdd">
+    <summary><span class="stitle">Add reading</span><span class="tag">mark the meter-read date as a billing reading</span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body">
+      <div class="form-row">
+        <div class="field">
+          <label>Meter reading (kWh)</label>
+          <input type="number" step="0.01" inputmode="decimal" class="reading" id="inReading" placeholder="e.g. 14820.5">
+        </div>
+        <div class="field">
+          <label>Date &amp; time of reading</label>
+          <input type="datetime-local" id="inWhen">
+        </div>
+        <div class="field" style="flex:1;min-width:150px">
+          <label>Note (optional)</label>
+          <input type="text" id="inNote" style="font-family:var(--sans);width:100%" placeholder="e.g. after AC service">
+        </div>
+        <label class="chk" id="inCycleWrap" title="Tick for the reading on your bill / meter-read date. Resets the tier count.">
+          <input type="checkbox" id="inCycle"> Billing-cycle reading
+        </label>
+        <button class="primary" id="btnAdd">Add reading</button>
       </div>
-      <div class="field">
-        <label>Date &amp; time of reading</label>
-        <input type="datetime-local" id="inWhen">
-      </div>
-      <div class="field" style="flex:1;min-width:150px">
-        <label>Note (optional)</label>
-        <input type="text" id="inNote" style="font-family:var(--sans);width:100%" placeholder="e.g. after AC service">
-      </div>
-      <label class="chk" id="inCycleWrap" title="Tick this for the reading on your utility bill / meter-read date. It resets the tier count.">
-        <input type="checkbox" id="inCycle"> Billing-cycle reading
-      </label>
-      <button class="primary" id="btnAdd">Add reading</button>
+      <div class="hint" id="addHint"></div>
     </div>
-    <div class="hint" id="addHint"></div>
-  </div>
+  </details>
 
-  <div class="panel">
-    <h2>Consumption trend <span class="tag" id="chartUnitTag"></span></h2>
-    <div class="seg" style="max-width:360px;margin-bottom:14px">
-      <button data-metric="daily" class="active">Daily kWh</button>
-      <button data-metric="rate">Average kW</button>
-      <button data-metric="cost">Daily cost</button>
+  <!-- TREND -->
+  <details class="sec" open id="secTrend">
+    <summary><span class="stitle">Trends</span><span class="tag" id="chartUnitTag"></span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body">
+      <div class="seg" style="max-width:420px;margin-bottom:14px">
+        <button data-metric="daily" class="active">Daily use</button>
+        <button data-metric="cycle">Cycle progress</button>
+        <button data-metric="cost">Cost to date</button>
+      </div>
+      <canvas id="chart" height="260"></canvas>
+      <div class="legend" id="chartLegend"></div>
     </div>
-    <canvas id="chart" height="260"></canvas>
-    <div class="legend">
-      <span><i style="background:var(--accent)"></i>Per-interval value</span>
-      <span><i style="background:var(--accent-3)"></i>Running average</span>
-    </div>
-  </div>
+  </details>
 
-  <div class="panel">
-    <h2>Reading log <span class="tag" id="logCount"></span></h2>
-    <div style="overflow-x:auto">
-      <table id="tbl">
-        <thead>
-          <tr>
-            <th>Date / time</th><th>Reading</th><th>Used</th><th>Interval</th>
-            <th>Avg power</th><th>&#8776; Daily</th><th>&#8776; Monthly</th>
-            <th>Proj. bill</th><th>vs avg</th><th></th>
-          </tr>
-        </thead>
-        <tbody id="tblBody"></tbody>
-      </table>
+  <!-- LOG -->
+  <details class="sec" open id="secLog">
+    <summary><span class="stitle">Reading log</span><span class="tag" id="logCount"></span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body">
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th>Date / time</th><th>Reading</th><th>Used</th><th>Interval</th>
+              <th>Avg power</th><th>&#8776; Daily</th><th>&#8776; Monthly</th>
+              <th>Proj. bill</th><th>vs avg</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="emptyState">No readings yet. Add your first meter reading above to start tracking.</div>
     </div>
-    <div class="empty" id="emptyState">No readings yet. Add your first meter reading above to start tracking.</div>
-  </div>
+  </details>
 </div>
 
 <!-- SETTINGS -->
@@ -235,7 +285,7 @@
   </div>
 </dialog>
 
-<!-- EDIT READING -->
+<!-- EDIT -->
 <dialog id="dlgEdit">
   <div class="dlg-body">
     <h3>Edit reading</h3>
@@ -266,6 +316,7 @@ const DEFAULTS = {
 };
 let state = load();
 let editingId = null;
+let lastRows = [];
 
 function load(){
   for(const key of [LS_KEY,"meter_tracker_v2","meter_tracker_v1"]){
@@ -298,20 +349,18 @@ function tieredCost(kwh){
 }
 function monthlyBill(kwh){ return tieredCost(kwh)+Number(state.settings.fixed||0); }
 function effRate(kwh){ return kwh>0?tieredCost(kwh)/kwh:0; }
-function tierOf(kwh){ // 1,2,3 based on cumulative position
-  const t=state.settings.tiers; const c1=t[0].limit, c2=c1+t[1].limit;
-  if(kwh<=c1)return 1; if(kwh<=c2)return 2; return 3;
-}
+function tierOf(kwh){ const t=state.settings.tiers,c1=t[0].limit,c2=c1+t[1].limit;
+  if(kwh<=c1)return 1; if(kwh<=c2)return 2; return 3; }
 
 function computeIntervals(){
   const r=[...state.readings].sort((a,b)=>a.ts-b.ts),out=[];
   for(let i=0;i<r.length;i++){const c=r[i];
     if(i===0){out.push({...c,used:null});continue;}
     const prev=r[i-1];
-    const used=c.value-prev.value, hours=(c.ts-prev.ts)/3.6e6;
+    const used=c.value-prev.value,hours=(c.ts-prev.ts)/3.6e6;
     const kw=hours>0?used/hours:null;
-    const daily=kw==null?null:kw*24, monthly=kw==null?null:kw*24*state.settings.days;
-    const projBill=monthly==null?null:monthlyBill(monthly), projDaily=projBill==null?null:projBill/state.settings.days;
+    const daily=kw==null?null:kw*24,monthly=kw==null?null:kw*24*state.settings.days;
+    const projBill=monthly==null?null:monthlyBill(monthly),projDaily=projBill==null?null:projBill/state.settings.days;
     out.push({...c,prevValue:prev.value,used,hours,kw,daily,monthly,projBill,projDaily});
   }
   return out;
@@ -324,40 +373,36 @@ function withRunningAvg(rows){
     return{...x,runAvg:avg,flag,dev}; });
 }
 
-/* ----- cycle analysis ----- */
 function analyzeCycle(rows){
   if(rows.length<2) return null;
   let startIdx=-1;
   for(let i=rows.length-1;i>=0;i--){ if(rows[i].cycle){ startIdx=i; break; } }
-  const implicit = startIdx===-1;
-  if(implicit) startIdx=0;
-  const start=rows[startIdx], end=rows[rows.length-1];
+  const implicit=startIdx===-1; if(implicit) startIdx=0;
+  const start=rows[startIdx],end=rows[rows.length-1];
   if(end===start) return null;
-  const toDate=end.value-start.value;
-  const daysElapsed=(end.ts-start.ts)/86400000;
-  const nominal=state.settings.days;
-  const frac=daysElapsed>0?daysElapsed/nominal:0;
-  const projTotal=frac>0?toDate/frac:toDate;
+  const toDate=end.value-start.value, daysElapsed=(end.ts-start.ts)/86400000, nominal=state.settings.days;
+  const frac=daysElapsed>0?daysElapsed/nominal:0, projTotal=frac>0?toDate/frac:toDate;
   const daysRemaining=Math.max(0,nominal-daysElapsed);
   return {start,end,implicit,toDate,daysElapsed,daysRemaining,nominal,projTotal,
-    costToDate:monthlyBill(toDate), projBill:monthlyBill(projTotal),
-    tierNow:tierOf(toDate), tierProj:tierOf(projTotal), effProj:effRate(projTotal)};
+    costToDate:monthlyBill(toDate),projBill:monthlyBill(projTotal),
+    tierNow:tierOf(toDate),tierProj:tierOf(projTotal),effProj:effRate(projTotal)};
+}
+function getCyclePoints(rows){
+  const c=analyzeCycle(rows); if(!c) return null;
+  const pts=rows.filter(r=>r.ts>=c.start.ts&&r.ts<=c.end.ts).map(r=>({ts:r.ts,cum:r.value-c.start.value}));
+  return {c,pts};
 }
 
+/* ----- cycle panel ----- */
 function renderCycle(rows){
-  const panel=$("#cyclePanel"), body=$("#cycleBody"), span=$("#cycleSpan");
+  const sec=$("#secCycle"),body=$("#cycleBody"),span=$("#cycleSpan");
   const c=analyzeCycle(rows);
-  if(!c){ panel.style.display="none"; return; }
-  panel.style.display="block";
-  span.textContent = c.implicit
-    ? "no billing reading marked — using first reading as start"
-    : `started ${shortDate(c.start.ts)}`;
-
-  const t=state.settings.tiers, c1=t[0].limit, c2=c1+t[1].limit;
-  const maxScale=Math.max(c.projTotal, c2)*1.08 || c2;
-  const pct=v=>Math.min(100,(v/maxScale)*100);
-  const z1=pct(c1), z2=pct(c2)-pct(c1), z3=100-pct(c2);
-
+  if(!c){ sec.style.display="none"; return; }
+  sec.style.display="block";
+  span.textContent=c.implicit?"no billing reading marked yet":`started ${shortDate(c.start.ts)}`;
+  const t=state.settings.tiers,c1=t[0].limit,c2=c1+t[1].limit;
+  const maxScale=Math.max(c.projTotal,c2)*1.08||c2, pct=v=>Math.min(100,(v/maxScale)*100);
+  const z1=pct(c1),z2=pct(c2)-pct(c1),z3=100-pct(c2);
   body.innerHTML=`
     <div class="cyc-grid">
       <div class="stat"><div class="k">Used this cycle</div><div class="v">${fmt(c.toDate,1)} <small>kWh</small></div></div>
@@ -373,9 +418,7 @@ function renderCycle(rows){
         <div class="tierzone" style="width:${z2}%;background:rgba(255,194,51,.20)"></div>
         <div class="tierzone" style="width:${z3}%;background:rgba(255,123,114,.20)"></div>
         <div class="tierfill" style="width:${pct(c.projTotal)}%"></div>
-        <div class="tiertick" style="left:${pct(c.toDate)}%">
-          <span class="tierticklabel" style="left:0">now ${fmt(c.toDate,0)}</span>
-        </div>
+        <div class="tiertick" style="left:${pct(c.toDate)}%"><span class="tierticklabel" style="left:0">now ${fmt(c.toDate,0)}</span></div>
       </div>
       <div class="tierlabels"><span>0</span><span>${c1} (T1)</span><span>${c2} (T2)</span><span>${fmt(maxScale,0)}</span></div>
     </div>
@@ -397,7 +440,7 @@ function renderCards(rows){
   const last=rows.filter(x=>x.used!=null).slice(-1)[0];
   const valid=rows.filter(x=>x.daily!=null);
   const lifeAvg=valid.length?valid.reduce((a,b)=>a+b.daily,0)/valid.length:null;
-  const cont=$("#cards");
+  const cont=$("#cards"); $("#snapTag").textContent = last?`${fmt(last.daily,1)} kWh/day`:"";
   if(!last){ cont.innerHTML=`<div class="card hero"><div class="label">Latest usage</div>
     <div class="big">–</div><div class="sub">Add two readings to see your consumption rate.</div></div>
     <div class="card"><div class="label">Avg power</div><div class="big">–</div></div>
@@ -450,38 +493,93 @@ function renderTable(rows){
 
 /* ----- chart ----- */
 let chartMetric="daily";
+function setLegend(html){ $("#chartLegend").innerHTML=html; }
 function renderChart(rows){
-  const canvas=$("#chart"),ctx=canvas.getContext("2d");
-  const dpr=window.devicePixelRatio||1,cssW=canvas.clientWidth,cssH=260;
-  canvas.width=cssW*dpr;canvas.height=cssH*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cssW,cssH);
-  const padL=46,padR=14,padT=14,padB=28,W=cssW-padL-padR,H=cssH-padT-padB;
-  const valOf=p=>chartMetric==="rate"?p.kw:chartMetric==="cost"?p.projDaily:p.daily;
-  const pts=rows.filter(p=>valOf(p)!=null);
-  const tag={daily:"daily kWh per interval",rate:"average kW per interval",cost:state.settings.currency+" projected per day"}[chartMetric];
-  $("#chartUnitTag").textContent=pts.length?tag:"";
-  if(!pts.length){ctx.fillStyle="#5b6675";ctx.font="13px sans-serif";ctx.textAlign="center";
-    ctx.fillText("Not enough data yet — add at least two readings.",cssW/2,cssH/2);return;}
-  const vals=pts.map(valOf),maxV=Math.max(...vals,0)*1.15||1;
-  const x=i=>pts.length===1?padL+W/2:padL+(i/(pts.length-1))*W, y=v=>padT+H-(v/maxV)*H;
-  ctx.strokeStyle="#222c3a";ctx.fillStyle="#5b6675";ctx.font="11px ui-monospace,monospace";ctx.textAlign="right";
-  for(let g=0;g<=4;g++){const v=maxV*g/4,yy=y(v);ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(cssW-padR,yy);ctx.stroke();
-    ctx.fillText(chartMetric==="cost"?fmt(v,1):fmt(v,maxV<5?2:0),padL-8,yy+3);}
-  let cum=0;const avg=vals.map((v,i)=>{cum+=v;return cum/(i+1);});
-  ctx.strokeStyle="#58a6ff";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();
-  avg.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();ctx.setLineDash([]);
-  const grad=ctx.createLinearGradient(0,padT,0,padT+H);grad.addColorStop(0,"rgba(255,194,51,.28)");grad.addColorStop(1,"rgba(255,194,51,0)");
-  ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
-  ctx.lineTo(x(vals.length-1),padT+H);ctx.lineTo(x(0),padT+H);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
-  ctx.beginPath();ctx.strokeStyle="#ffc233";ctx.lineWidth=2;vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
-  vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(i),y(v),3.2,0,7);ctx.fillStyle="#ffc233";ctx.fill();ctx.strokeStyle="#0e1117";ctx.lineWidth=1.5;ctx.stroke();});
+  const canvas=$("#chart"); if(!canvas.clientWidth) return; // hidden (collapsed)
+  const ctx=canvas.getContext("2d");
+  const cssW=canvas.clientWidth, cssH=window.innerWidth<560?200:260, dpr=window.devicePixelRatio||1;
+  canvas.style.height=cssH+"px"; canvas.width=cssW*dpr; canvas.height=cssH*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cssW,cssH);
+  const padL=46,padR=14,padT=16,padB=28,W=cssW-padL-padR,H=cssH-padT-padB;
+  const msg=t=>{ctx.fillStyle="#5b6675";ctx.font="13px sans-serif";ctx.textAlign="center";ctx.fillText(t,cssW/2,cssH/2);};
+
+  if(chartMetric==="daily"){
+    const pts=rows.filter(p=>p.daily!=null);
+    $("#chartUnitTag").textContent=pts.length?"daily kWh per interval":"";
+    setLegend('<span><i style="background:var(--accent)"></i>Daily kWh per interval</span><span><i style="background:var(--accent-3)"></i>Running average</span>');
+    if(!pts.length){msg("Add at least two readings to see your usage trend.");return;}
+    const vals=pts.map(p=>p.daily), maxV=Math.max(...vals,0)*1.15||1;
+    const x=i=>pts.length===1?padL+W/2:padL+(i/(pts.length-1))*W, y=v=>padT+H-(v/maxV)*H;
+    drawYGrid(ctx,padL,padR,cssW,padT,H,maxV,v=>fmt(v,maxV<5?2:0));
+    let cum=0; const avg=vals.map((v,i)=>{cum+=v;return cum/(i+1);});
+    ctx.strokeStyle="#58a6ff";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);ctx.beginPath();
+    avg.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();ctx.setLineDash([]);
+    const grad=ctx.createLinearGradient(0,padT,0,padT+H);grad.addColorStop(0,"rgba(255,194,51,.28)");grad.addColorStop(1,"rgba(255,194,51,0)");
+    ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));
+    ctx.lineTo(x(vals.length-1),padT+H);ctx.lineTo(x(0),padT+H);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+    ctx.beginPath();ctx.strokeStyle="#ffc233";ctx.lineWidth=2;vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
+    vals.forEach((v,i)=>{ctx.beginPath();ctx.arc(x(i),y(v),3.2,0,7);ctx.fillStyle="#ffc233";ctx.fill();ctx.strokeStyle="#0e1117";ctx.lineWidth=1.5;ctx.stroke();});
+    ctx.fillStyle="#5b6675";ctx.font="10px sans-serif";ctx.textAlign="center";
+    const idxs=pts.length<=3?pts.map((_,i)=>i):[0,Math.floor((pts.length-1)/2),pts.length-1];
+    idxs.forEach(i=>ctx.fillText(shortDate(pts[i].ts),x(i),padT+H+18));
+    return;
+  }
+
+  // cumulative within the current cycle: kWh ('cycle') or cost ('cost')
+  const cp=getCyclePoints(rows);
+  const isCost=chartMetric==="cost";
+  $("#chartUnitTag").textContent=cp?(isCost?"cost accrued this cycle":"cumulative kWh this cycle"):"";
+  if(isCost) setLegend('<span><i style="background:var(--accent)"></i>Cost accrued</span><span><i style="background:var(--accent-3)"></i>Projected to cycle end</span>');
+  else setLegend('<span><i style="background:var(--accent)"></i>Cumulative kWh</span><span><i style="background:var(--t3)"></i>Tier thresholds</span><span><i style="background:var(--accent-3)"></i>Projected to cycle end</span>');
+  if(!cp||cp.pts.length<2){msg("Mark a billing-cycle reading, then add a later reading.");return;}
+  const c=cp.c, pts=cp.pts;
+  const t=state.settings.tiers, c1=t[0].limit, c2=c1+t[1].limit;
+  const cycleEndTs=c.start.ts+c.nominal*86400000;
+  const xmin=c.start.ts, xmax=Math.max(c.end.ts,cycleEndTs);
+  const valAt=k=>isCost?tieredCost(k):k;
+  const projEnd=valAt(c.projTotal);
+  const dataMax=Math.max(...pts.map(p=>valAt(p.cum)),projEnd, isCost?0:c2);
+  const maxV=dataMax*1.08||1;
+  const x=ts=>padL+(xmax>xmin?(ts-xmin)/(xmax-xmin):0)*W, y=v=>padT+H-(v/maxV)*H;
+  drawYGrid(ctx,padL,padR,cssW,padT,H,maxV,v=>isCost?fmt(v,0):fmt(v,0));
+
+  // tier threshold lines (kWh view only)
+  if(!isCost){
+    [[c1,"T1 "+c1],[c2,"T2 "+c2]].forEach(([lim,lbl])=>{
+      if(lim>maxV) return;
+      ctx.strokeStyle="rgba(255,123,114,.5)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
+      ctx.beginPath();ctx.moveTo(padL,y(lim));ctx.lineTo(cssW-padR,y(lim));ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle="rgba(255,123,114,.8)";ctx.font="10px sans-serif";ctx.textAlign="left";
+      ctx.fillText(lbl,padL+4,y(lim)-4);
+    });
+  }
+  // projection (dashed) from last actual point to cycle end
+  const lastP=pts[pts.length-1];
+  ctx.strokeStyle="#58a6ff";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
+  ctx.beginPath();ctx.moveTo(x(lastP.ts),y(valAt(lastP.cum)));ctx.lineTo(x(cycleEndTs),y(projEnd));ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(x(cycleEndTs),y(projEnd),3,0,7);ctx.fillStyle="#58a6ff";ctx.fill();
+  // actual cumulative line + area
+  const grad=ctx.createLinearGradient(0,padT,0,padT+H);grad.addColorStop(0,"rgba(255,194,51,.26)");grad.addColorStop(1,"rgba(255,194,51,0)");
+  ctx.beginPath();pts.forEach((p,i)=>{const px=x(p.ts),py=y(valAt(p.cum));i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
+  ctx.lineTo(x(lastP.ts),padT+H);ctx.lineTo(x(pts[0].ts),padT+H);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+  ctx.beginPath();ctx.strokeStyle="#ffc233";ctx.lineWidth=2;
+  pts.forEach((p,i)=>{const px=x(p.ts),py=y(valAt(p.cum));i?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.stroke();
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(x(p.ts),y(valAt(p.cum)),3,0,7);ctx.fillStyle="#ffc233";ctx.fill();ctx.strokeStyle="#0e1117";ctx.lineWidth=1.5;ctx.stroke();});
+  // x labels
   ctx.fillStyle="#5b6675";ctx.font="10px sans-serif";ctx.textAlign="center";
-  const idxs=pts.length<=3?pts.map((_,i)=>i):[0,Math.floor((pts.length-1)/2),pts.length-1];
-  idxs.forEach(i=>ctx.fillText(shortDate(pts[i].ts),x(i),padT+H+18));
+  ctx.fillText(shortDate(xmin),x(xmin),padT+H+18);
+  ctx.textAlign="right";ctx.fillText("cycle end "+shortDate(cycleEndTs),cssW-padR,padT+H+18);
+}
+function drawYGrid(ctx,padL,padR,cssW,padT,H,maxV,fmtFn){
+  ctx.strokeStyle="#222c3a";ctx.fillStyle="#5b6675";ctx.font="11px ui-monospace,monospace";ctx.textAlign="right";
+  for(let g=0;g<=4;g++){const v=maxV*g/4,yy=padT+H-(v/maxV)*H;
+    ctx.beginPath();ctx.moveTo(padL,yy);ctx.lineTo(cssW-padR,yy);ctx.stroke();
+    ctx.fillText(fmtFn(v),padL-8,yy+3);}
 }
 
 function render(){
-  const rows=withRunningAvg(computeIntervals());
-  renderCards(rows);renderCycle(rows);renderTable(rows);renderChart(rows);
+  lastRows=withRunningAvg(computeIntervals());
+  renderCards(lastRows);renderCycle(lastRows);renderTable(lastRows);renderChart(lastRows);
 }
 
 /* ----- add ----- */
@@ -501,8 +599,9 @@ $("#btnAdd").onclick=()=>{
   const ts=new Date(whenStr).getTime();
   const prev=[...state.readings].sort((a,b)=>a.ts-b.ts).filter(r=>r.ts<ts).slice(-1)[0];
   if(prev&&val<prev.value&&!confirm(`This reading (${fmt(val)}) is lower than the previous one (${fmt(prev.value)}). Save anyway?`))return;
-  state.readings.push({id:crypto.randomUUID(),value:val,ts,note:$("#inNote").value.trim(),cycle:$("#inCycle").checked});
-  save();render();resetForm();toast($("#inCycle").checked?"Billing reading added":"Reading added");
+  const wasCycle=$("#inCycle").checked;
+  state.readings.push({id:crypto.randomUUID(),value:val,ts,note:$("#inNote").value.trim(),cycle:wasCycle});
+  save();render();resetForm();toast(wasCycle?"Billing reading added":"Reading added");
 };
 
 /* ----- edit ----- */
@@ -530,7 +629,9 @@ dlgEdit.addEventListener("close",()=>{editingId=null;render();});
 /* ----- chart toggle ----- */
 document.querySelectorAll(".seg [data-metric]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".seg [data-metric]").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");chartMetric=b.dataset.metric;render();});
+  b.classList.add("active");chartMetric=b.dataset.metric;renderChart(lastRows);});
+/* re-render chart when its section is opened (canvas needs visible width) */
+$("#secTrend").addEventListener("toggle",e=>{ if(e.target.open) requestAnimationFrame(()=>renderChart(lastRows)); });
 
 /* ----- settings ----- */
 const dlg=$("#dlgSettings");
@@ -561,7 +662,7 @@ $("#fileImport").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=ne
     state.readings=p.readings;save();render();refreshAddHint();toast("Data imported");}
     catch(err){toast("Could not read that file");}e.target.value="";};rd.readAsText(f);};
 
-window.addEventListener("resize",render);
+let rt; window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,150);});
 resetForm();render();
 </script>
 </body>
