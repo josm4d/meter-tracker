@@ -48,7 +48,6 @@
   button.danger{color:var(--warn);border-color:#43292a}
   button.danger:hover{background:#2a1b1c}
 
-  /* collapsible section */
   details.sec{background:var(--bg-soft);border:1px solid var(--line-soft);border-radius:16px;margin-top:16px;overflow:hidden}
   details.sec>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:10px;
     font-size:15px;font-weight:600;letter-spacing:.2px;user-select:none;transition:.15s}
@@ -72,6 +71,16 @@
   .card.hero{grid-column:span 2}
   .card.hero .big{font-size:32px;color:var(--accent)}
 
+  .insights{display:flex;flex-direction:column;gap:10px}
+  .insight{display:flex;gap:11px;align-items:flex-start;background:var(--panel);border:1px solid var(--line-soft);
+    border-radius:11px;padding:12px 14px;font-size:13px;color:var(--txt-dim)}
+  .insight b{color:var(--txt);font-weight:600}
+  .insight .ico{flex-shrink:0;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .insight.warn .ico{background:rgba(255,123,114,.15)}
+  .insight.good .ico{background:rgba(126,231,135,.14)}
+  .insight.info .ico{background:rgba(88,166,255,.14)}
+  .insight.neutral .ico{background:rgba(138,151,168,.13)}
+
   .form-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
   .field{display:flex;flex-direction:column;gap:5px}
   .field label{font-size:11px;color:var(--txt-dim);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
@@ -91,6 +100,7 @@
   th:first-child,td:first-child{text-align:left}
   td{font-family:var(--mono)}
   td.note{font-family:var(--sans);color:var(--txt-dim);max-width:160px}
+  tr.click{cursor:pointer}
   tr.editing td{background:rgba(255,194,51,.06)}
   tr:hover td{background:rgba(255,255,255,.018)}
   .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-family:var(--sans);font-weight:600}
@@ -158,6 +168,7 @@
     #tbl th:nth-child(4),#tbl td:nth-child(4),
     #tbl th:nth-child(5),#tbl td:nth-child(5),
     #tbl th:nth-child(7),#tbl td:nth-child(7){display:none}
+    #tblCycles th:nth-child(5),#tblCycles td:nth-child(5){display:none}
     .dlg-body{padding:18px}
   }
 </style>
@@ -178,26 +189,32 @@
     </div>
   </header>
 
-  <!-- SNAPSHOT -->
-  <details class="sec" open id="secSnapshot">
-    <summary><span class="stitle">Latest snapshot</span><span class="tag" id="snapTag"></span><span class="chev">&#9662;</span></summary>
-    <div class="sec-body"><div class="grid cards" id="cards"></div></div>
+  <!-- INSIGHTS -->
+  <details class="sec" data-sec="insights" open id="secInsights" style="display:none">
+    <summary><span class="stitle">Insights</span><span class="tag" id="insightsTag"></span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body"><div class="insights" id="insightsBody"></div></div>
   </details>
 
   <!-- BILLING CYCLE -->
-  <details class="sec" open id="secCycle" style="display:none">
+  <details class="sec" data-sec="cycle" open id="secCycle" style="display:none">
     <summary><span class="stitle">Current billing cycle</span><span class="tag" id="cycleSpan"></span><span class="chev">&#9662;</span></summary>
     <div class="sec-body"><div id="cycleBody"></div></div>
   </details>
 
+  <!-- SNAPSHOT -->
+  <details class="sec" data-sec="snap" open id="secSnapshot">
+    <summary><span class="stitle">Latest snapshot</span><span class="tag" id="snapTag"></span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body"><div class="grid cards" id="cards"></div></div>
+  </details>
+
   <!-- ADD -->
-  <details class="sec" open id="secAdd">
+  <details class="sec" data-sec="add" open id="secAdd">
     <summary><span class="stitle">Add reading</span><span class="tag">mark the meter-read date as a billing reading</span><span class="chev">&#9662;</span></summary>
     <div class="sec-body">
       <div class="form-row">
         <div class="field">
           <label>Meter reading (kWh)</label>
-          <input type="number" step="0.01" inputmode="decimal" class="reading" id="inReading" placeholder="e.g. 14820.5">
+          <input type="number" step="0.01" inputmode="decimal" class="reading" id="inReading">
         </div>
         <div class="field">
           <label>Date &amp; time of reading</label>
@@ -217,7 +234,7 @@
   </details>
 
   <!-- TREND -->
-  <details class="sec" open id="secTrend">
+  <details class="sec" data-sec="trend" open id="secTrend">
     <summary><span class="stitle">Trends</span><span class="tag" id="chartUnitTag"></span><span class="chev">&#9662;</span></summary>
     <div class="sec-body">
       <div class="seg" style="max-width:420px;margin-bottom:14px">
@@ -230,8 +247,21 @@
     </div>
   </details>
 
+  <!-- CYCLE HISTORY -->
+  <details class="sec" data-sec="hist" id="secHist" style="display:none">
+    <summary><span class="stitle">Cycle history</span><span class="tag" id="histTag"></span><span class="chev">&#9662;</span></summary>
+    <div class="sec-body">
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+        <table id="tblCycles">
+          <thead><tr><th>Cycle</th><th>Days</th><th>Used</th><th>Daily avg</th><th>Top tier</th><th>Bill</th><th>vs prev</th></tr></thead>
+          <tbody id="tblCyclesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
   <!-- LOG -->
-  <details class="sec" open id="secLog">
+  <details class="sec" data-sec="log" open id="secLog">
     <summary><span class="stitle">Reading log</span><span class="tag" id="logCount"></span><span class="chev">&#9662;</span></summary>
     <div class="sec-body">
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
@@ -247,6 +277,7 @@
         </table>
       </div>
       <div class="empty" id="emptyState">No readings yet. Add your first meter reading above to start tracking.</div>
+      <div class="hint">Tap any row to edit it.</div>
     </div>
   </details>
 </div>
@@ -309,7 +340,9 @@
 <script>
 "use strict";
 
+/* DATA: same key + schema as previous version, so existing exports import unchanged */
 const LS_KEY = "meter_tracker_v3";
+const UI_KEY = "meter_tracker_ui";
 const DEFAULTS = {
   currency:"Afl.", fixed:12.50, days:31,
   tiers:[ {limit:500,rate:0.3431}, {limit:500,rate:0.3531}, {limit:null,rate:0.4645} ]
@@ -351,6 +384,7 @@ function monthlyBill(kwh){ return tieredCost(kwh)+Number(state.settings.fixed||0
 function effRate(kwh){ return kwh>0?tieredCost(kwh)/kwh:0; }
 function tierOf(kwh){ const t=state.settings.tiers,c1=t[0].limit,c2=c1+t[1].limit;
   if(kwh<=c1)return 1; if(kwh<=c2)return 2; return 3; }
+function marginalRate(kwh){ return state.settings.tiers[tierOf(kwh)-1].rate; }
 
 function computeIntervals(){
   const r=[...state.readings].sort((a,b)=>a.ts-b.ts),out=[];
@@ -383,14 +417,104 @@ function analyzeCycle(rows){
   const toDate=end.value-start.value, daysElapsed=(end.ts-start.ts)/86400000, nominal=state.settings.days;
   const frac=daysElapsed>0?daysElapsed/nominal:0, projTotal=frac>0?toDate/frac:toDate;
   const daysRemaining=Math.max(0,nominal-daysElapsed);
-  return {start,end,implicit,toDate,daysElapsed,daysRemaining,nominal,projTotal,
+  const dailyPace=daysElapsed>0?toDate/daysElapsed:0;
+  const t=state.settings.tiers,c1=t[0].limit,c2=c1+t[1].limit;
+  // forecast threshold crossings at current pace
+  const crossTs=lim=>(dailyPace>0&&toDate<lim)?start.ts+(lim/dailyPace)*86400000:null;
+  // daily budget to finish the cycle below a threshold
+  const budget=lim=>daysRemaining>0?Math.max(0,(lim-toDate))/daysRemaining:null;
+  return {start,end,implicit,toDate,daysElapsed,daysRemaining,nominal,projTotal,dailyPace,
     costToDate:monthlyBill(toDate),projBill:monthlyBill(projTotal),
-    tierNow:tierOf(toDate),tierProj:tierOf(projTotal),effProj:effRate(projTotal)};
+    tierNow:tierOf(toDate),tierProj:tierOf(projTotal),effProj:effRate(projTotal),
+    marginal:marginalRate(toDate),c1,c2,
+    crossC1:crossTs(c1),crossC2:crossTs(c2),
+    budgetC1:budget(c1),budgetC2:budget(c2),
+    cycleEndTs:start.ts+nominal*86400000};
 }
 function getCyclePoints(rows){
   const c=analyzeCycle(rows); if(!c) return null;
   const pts=rows.filter(r=>r.ts>=c.start.ts&&r.ts<=c.end.ts).map(r=>({ts:r.ts,cum:r.value-c.start.value}));
   return {c,pts};
+}
+/* completed cycles: between consecutive billing-cycle readings */
+function cycleHistory(rows){
+  const marks=rows.filter(r=>r.cycle).sort((a,b)=>a.ts-b.ts);
+  const out=[];
+  for(let i=1;i<marks.length;i++){
+    const a=marks[i-1],b=marks[i];
+    const used=b.value-a.value, days=(b.ts-a.ts)/86400000;
+    if(days<=0) continue;
+    out.push({from:a.ts,to:b.ts,used,days,dailyAvg:used/days,bill:monthlyBill(used),topTier:tierOf(used),eff:effRate(used)});
+  }
+  return out;
+}
+/* pace over the trailing ~7 days (or the closest available span) */
+function recentPace(rows){
+  if(rows.length<2) return null;
+  const end=rows[rows.length-1], target=end.ts-7*86400000;
+  let best=rows[0];
+  for(const r of rows){ if(r.ts<=target) best=r; }
+  if(best===end) best=rows[rows.length-2];
+  const days=(end.ts-best.ts)/86400000;
+  if(days<=0) return null;
+  return {daily:(end.value-best.value)/days, days};
+}
+
+/* ----- insights ----- */
+function buildInsights(rows){
+  const out=[];
+  const c=analyzeCycle(rows);
+  const valid=rows.filter(x=>x.daily!=null);
+  if(!c||!valid.length) return out;
+  const I=(cls,ico,html)=>out.push({cls,ico,html});
+
+  // tier trajectory
+  if(c.tierNow<3&&c.crossC2&&c.crossC2<=c.cycleEndTs)
+    I("warn","&#9888;",`At the current pace you will cross <b>1,000 kWh around ${shortDate(c.crossC2)}</b>, before the cycle ends. Every kWh after that costs <b>${fmt(state.settings.tiers[2].rate,4)}</b>.`);
+  else if(c.tierNow===3)
+    I("warn","&#9889;",`You are already in <b>Tier 3</b> this cycle. Each additional kWh now costs <b>${fmt(c.marginal,4)}</b>, ${fmt((state.settings.tiers[2].rate/state.settings.tiers[0].rate-1)*100,0)}% above the Tier 1 rate.`);
+  else if(c.tierProj>=3)
+    I("warn","&#9888;",`Your projected total of <b>${fmt(c.projTotal,0)} kWh</b> lands in Tier 3. Trimming to under 1,000 kWh would save about <b>${cur(monthlyBill(c.projTotal)-monthlyBill(Math.min(c.projTotal,c.c2)))}</b> this cycle.`);
+  else
+    I("good","&#10003;",`Projected total of <b>${fmt(c.projTotal,0)} kWh</b> stays in Tier ${c.tierProj}. Marginal rate right now: <b>${fmt(c.marginal,4)}</b>/kWh.`);
+
+  // budget to stay under next threshold
+  if(c.tierNow===1&&c.budgetC1!=null&&c.daysRemaining>0.5)
+    I("info","&#127919;",`To finish the cycle within <b>Tier 1</b> (under ${c.c1} kWh), keep usage below <b>${fmt(c.budgetC1,1)} kWh/day</b> for the remaining ${fmt(c.daysRemaining,0)} days. Your current pace: ${fmt(c.dailyPace,1)}.`);
+  else if(c.tierNow<=2&&c.budgetC2!=null&&c.daysRemaining>0.5)
+    I("info","&#127919;",`To stay out of <b>Tier 3</b> (under ${c.c2} kWh), keep usage below <b>${fmt(c.budgetC2,1)} kWh/day</b> for the remaining ${fmt(c.daysRemaining,0)} days. Your current pace: ${fmt(c.dailyPace,1)}.`);
+
+  // recent pace vs cycle pace
+  const rp=recentPace(rows);
+  if(rp&&c.dailyPace>0&&rp.days>=1){
+    const d=(rp.daily-c.dailyPace)/c.dailyPace;
+    if(Math.abs(d)>0.10)
+      I(d>0?"warn":"good",d>0?"&#8599;":"&#8600;",`Your recent pace (<b>${fmt(rp.daily,1)} kWh/day</b> over the last ${fmt(rp.days,0)} days) is <b>${fmt(Math.abs(d)*100,0)}% ${d>0?"above":"below"}</b> this cycle's average. ${d>0?"The projection will rise if this holds.":"Keep it up and the projected bill drops."}`);
+  }
+
+  // best / worst interval
+  if(valid.length>=3){
+    const best=valid.reduce((a,b)=>a.daily<b.daily?a:b), worst=valid.reduce((a,b)=>a.daily>b.daily?a:b);
+    I("neutral","&#128202;",`Range so far: best interval <b>${fmt(best.daily,1)} kWh/day</b> (ending ${shortDate(best.ts)}), heaviest <b>${fmt(worst.daily,1)} kWh/day</b> (ending ${shortDate(worst.ts)})${worst.note?` &mdash; note: &ldquo;${escapeHtml(worst.note)}&rdquo;`:""}.`);
+  }
+
+  // cycle-over-cycle
+  const hist=cycleHistory(rows);
+  if(hist.length){
+    const lastC=hist[hist.length-1];
+    const d=(c.projTotal-lastC.used)/lastC.used;
+    if(isFinite(d))
+      I(Math.abs(d)<.05?"neutral":(d>0?"warn":"good"),"&#128197;",`This cycle is tracking <b>${fmt(Math.abs(d)*100,0)}% ${d>=0?"above":"below"}</b> last completed cycle (${fmt(lastC.used,0)} kWh, ${cur(lastC.bill)}).`);
+  }
+  return out;
+}
+function renderInsights(rows){
+  const sec=$("#secInsights"),body=$("#insightsBody");
+  const ins=buildInsights(rows);
+  if(!ins.length){sec.style.display="none";return;}
+  sec.style.display="block";
+  $("#insightsTag").textContent=`${ins.length} active`;
+  body.innerHTML=ins.map(i=>`<div class="insight ${i.cls}"><div class="ico">${i.ico}</div><div>${i.html}</div></div>`).join("");
 }
 
 /* ----- cycle panel ----- */
@@ -399,16 +523,16 @@ function renderCycle(rows){
   const c=analyzeCycle(rows);
   if(!c){ sec.style.display="none"; return; }
   sec.style.display="block";
-  span.textContent=c.implicit?"no billing reading marked yet":`started ${shortDate(c.start.ts)}`;
-  const t=state.settings.tiers,c1=t[0].limit,c2=c1+t[1].limit;
-  const maxScale=Math.max(c.projTotal,c2)*1.08||c2, pct=v=>Math.min(100,(v/maxScale)*100);
-  const z1=pct(c1),z2=pct(c2)-pct(c1),z3=100-pct(c2);
+  span.textContent=c.implicit?"no billing reading marked yet":`day ${Math.ceil(c.daysElapsed)} of ${c.nominal} · ${cur(c.projBill)} projected`;
+  const t=state.settings.tiers;
+  const maxScale=Math.max(c.projTotal,c.c2)*1.08||c.c2, pct=v=>Math.min(100,(v/maxScale)*100);
+  const z1=pct(c.c1),z2=pct(c.c2)-pct(c.c1),z3=100-pct(c.c2);
   body.innerHTML=`
     <div class="cyc-grid">
       <div class="stat"><div class="k">Used this cycle</div><div class="v">${fmt(c.toDate,1)} <small>kWh</small></div></div>
       <div class="stat"><div class="k">Cycle day</div><div class="v">${fmt(c.daysElapsed,1)} <small>of ${c.nominal} &middot; ${fmt(c.daysRemaining,1)} left</small></div></div>
       <div class="stat"><div class="k">Cost so far</div><div class="v">${cur(c.costToDate)} <small>incl. fee</small></div></div>
-      <div class="stat"><div class="k">Now in</div><div class="v" style="color:${c.tierNow===3?'var(--t3)':c.tierNow===2?'var(--t2)':'var(--t1)'}">Tier ${c.tierNow}</div></div>
+      <div class="stat"><div class="k">Now in</div><div class="v" style="color:${c.tierNow===3?'var(--t3)':c.tierNow===2?'var(--t2)':'var(--t1)'}">Tier ${c.tierNow} <small>next kWh @ ${fmt(c.marginal,4)}</small></div></div>
       <div class="stat"><div class="k">Projected total</div><div class="v">${fmt(c.projTotal,0)} <small>kWh</small></div></div>
       <div class="stat"><div class="k">Projected bill</div><div class="v" style="color:var(--accent)">${cur(c.projBill)}</div></div>
     </div>
@@ -420,19 +544,40 @@ function renderCycle(rows){
         <div class="tierfill" style="width:${pct(c.projTotal)}%"></div>
         <div class="tiertick" style="left:${pct(c.toDate)}%"><span class="tierticklabel" style="left:0">now ${fmt(c.toDate,0)}</span></div>
       </div>
-      <div class="tierlabels"><span>0</span><span>${c1} (T1)</span><span>${c2} (T2)</span><span>${fmt(maxScale,0)}</span></div>
+      <div class="tierlabels"><span>0</span><span>${c.c1} (T1)</span><span>${c.c2} (T2)</span><span>${fmt(maxScale,0)}</span></div>
     </div>
     <div class="cyc-legend">
-      <span><i style="background:rgba(126,231,135,.6)"></i>Tier 1 &le;${c1} @ ${fmt(t[0].rate,4)}</span>
-      <span><i style="background:rgba(255,194,51,.6)"></i>Tier 2 &le;${c2} @ ${fmt(t[1].rate,4)}</span>
+      <span><i style="background:rgba(126,231,135,.6)"></i>Tier 1 &le;${c.c1} @ ${fmt(t[0].rate,4)}</span>
+      <span><i style="background:rgba(255,194,51,.6)"></i>Tier 2 &le;${c.c2} @ ${fmt(t[1].rate,4)}</span>
       <span><i style="background:rgba(255,123,114,.6)"></i>Tier 3 @ ${fmt(t[2].rate,4)}</span>
       <span><i style="background:#fff"></i>Projected fill</span>
       <span><i style="background:var(--accent-3)"></i>Used so far</span>
     </div>
-    <div class="hint" style="margin-top:12px">
-      ${c.implicit?"Tip: tick &ldquo;Billing-cycle reading&rdquo; on your meter-read date so tiers reset at the right point. ":""}
-      Projection scales your current pace (${fmt(c.toDate,1)} kWh in ${fmt(c.daysElapsed,1)} days) to the full ${c.nominal}-day cycle. Blended rate at that level: ${state.settings.currency} ${fmt(c.effProj,4)}/kWh.
-    </div>`;
+    ${c.implicit?'<div class="hint" style="margin-top:12px">Tip: tick &ldquo;Billing-cycle reading&rdquo; on your meter-read date so tiers reset at the right point.</div>':""}`;
+}
+
+/* ----- cycle history ----- */
+function renderHistory(rows){
+  const sec=$("#secHist"),body=$("#tblCyclesBody");
+  const hist=cycleHistory(rows);
+  if(!hist.length){sec.style.display="none";return;}
+  sec.style.display="block";
+  $("#histTag").textContent=`${hist.length} completed cycle${hist.length===1?"":"s"}`;
+  body.innerHTML="";
+  [...hist].reverse().forEach((h,i,arr)=>{
+    const prev=arr[i+1];
+    const d=prev?(h.used-prev.used)/prev.used:null;
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${shortDate(h.from)} &rarr; ${shortDate(h.to)}</td>
+      <td>${fmt(h.days,1)}</td>
+      <td>${fmt(h.used,0)} kWh</td>
+      <td>${fmt(h.dailyAvg,1)}</td>
+      <td><span style="color:${h.topTier===3?'var(--t3)':h.topTier===2?'var(--t2)':'var(--t1)'}">Tier ${h.topTier}</span></td>
+      <td>${cur(h.bill)}</td>
+      <td>${d==null?'–':`<span class="pill ${d>0.02?'high':d<-0.02?'low':'norm'}">${d>=0?'+':''}${fmt(d*100,0)}%</span>`}</td>`;
+    body.appendChild(tr);
+  });
 }
 
 /* ----- cards ----- */
@@ -440,7 +585,7 @@ function renderCards(rows){
   const last=rows.filter(x=>x.used!=null).slice(-1)[0];
   const valid=rows.filter(x=>x.daily!=null);
   const lifeAvg=valid.length?valid.reduce((a,b)=>a+b.daily,0)/valid.length:null;
-  const cont=$("#cards"); $("#snapTag").textContent = last?`${fmt(last.daily,1)} kWh/day`:"";
+  const cont=$("#cards"); $("#snapTag").textContent = last?`${fmt(last.daily,1)} kWh/day latest`:"";
   if(!last){ cont.innerHTML=`<div class="card hero"><div class="label">Latest usage</div>
     <div class="big">–</div><div class="sub">Add two readings to see your consumption rate.</div></div>
     <div class="card"><div class="label">Avg power</div><div class="big">–</div></div>
@@ -472,7 +617,7 @@ function renderTable(rows){
   $("#emptyState").style.display=rows.length?"none":"block";
   $("#logCount").textContent=rows.length?`${rows.length} reading${rows.length===1?"":"s"}`:"";
   [...rows].reverse().forEach(x=>{
-    const tr=document.createElement("tr"); if(x.id===editingId)tr.className="editing";
+    const tr=document.createElement("tr"); tr.className="click"; if(x.id===editingId)tr.classList.add("editing");
     const pill=x.flag?`<span class="pill ${x.flag}">${x.flag==="high"?"high":x.flag==="low"?"low":"normal"}${x.dev!=null?" "+(x.dev>=0?'+':'')+fmt(x.dev*100,0)+'%':''}</span>`:"";
     const cyc=x.cycle?`<span class="pill cyc">cycle</span>`:"";
     tr.innerHTML=`
@@ -486,16 +631,16 @@ function renderTable(rows){
       <td>${x.projBill==null?'–':cur(x.projBill)}</td>
       <td>${pill||'–'}</td>
       <td style="white-space:nowrap"><button class="rowbtn ghost" data-edit="${x.id}">Edit</button></td>`;
+    tr.onclick=()=>openEdit(x.id);
     body.appendChild(tr);
   });
-  body.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openEdit(b.dataset.edit));
 }
 
 /* ----- chart ----- */
 let chartMetric="daily";
 function setLegend(html){ $("#chartLegend").innerHTML=html; }
 function renderChart(rows){
-  const canvas=$("#chart"); if(!canvas.clientWidth) return; // hidden (collapsed)
+  const canvas=$("#chart"); if(!canvas.clientWidth) return;
   const ctx=canvas.getContext("2d");
   const cssW=canvas.clientWidth, cssH=window.innerWidth<560?200:260, dpr=window.devicePixelRatio||1;
   canvas.style.height=cssH+"px"; canvas.width=cssW*dpr; canvas.height=cssH*dpr;
@@ -525,7 +670,6 @@ function renderChart(rows){
     return;
   }
 
-  // cumulative within the current cycle: kWh ('cycle') or cost ('cost')
   const cp=getCyclePoints(rows);
   const isCost=chartMetric==="cost";
   $("#chartUnitTag").textContent=cp?(isCost?"cost accrued this cycle":"cumulative kWh this cycle"):"";
@@ -533,19 +677,15 @@ function renderChart(rows){
   else setLegend('<span><i style="background:var(--accent)"></i>Cumulative kWh</span><span><i style="background:var(--t3)"></i>Tier thresholds</span><span><i style="background:var(--accent-3)"></i>Projected to cycle end</span>');
   if(!cp||cp.pts.length<2){msg("Mark a billing-cycle reading, then add a later reading.");return;}
   const c=cp.c, pts=cp.pts;
-  const t=state.settings.tiers, c1=t[0].limit, c2=c1+t[1].limit;
-  const cycleEndTs=c.start.ts+c.nominal*86400000;
-  const xmin=c.start.ts, xmax=Math.max(c.end.ts,cycleEndTs);
+  const xmin=c.start.ts, xmax=Math.max(c.end.ts,c.cycleEndTs);
   const valAt=k=>isCost?tieredCost(k):k;
   const projEnd=valAt(c.projTotal);
-  const dataMax=Math.max(...pts.map(p=>valAt(p.cum)),projEnd, isCost?0:c2);
+  const dataMax=Math.max(...pts.map(p=>valAt(p.cum)),projEnd, isCost?0:c.c2);
   const maxV=dataMax*1.08||1;
   const x=ts=>padL+(xmax>xmin?(ts-xmin)/(xmax-xmin):0)*W, y=v=>padT+H-(v/maxV)*H;
-  drawYGrid(ctx,padL,padR,cssW,padT,H,maxV,v=>isCost?fmt(v,0):fmt(v,0));
-
-  // tier threshold lines (kWh view only)
+  drawYGrid(ctx,padL,padR,cssW,padT,H,maxV,v=>fmt(v,0));
   if(!isCost){
-    [[c1,"T1 "+c1],[c2,"T2 "+c2]].forEach(([lim,lbl])=>{
+    [[c.c1,"T1 "+c.c1],[c.c2,"T2 "+c.c2]].forEach(([lim,lbl])=>{
       if(lim>maxV) return;
       ctx.strokeStyle="rgba(255,123,114,.5)";ctx.lineWidth=1;ctx.setLineDash([4,4]);
       ctx.beginPath();ctx.moveTo(padL,y(lim));ctx.lineTo(cssW-padR,y(lim));ctx.stroke();ctx.setLineDash([]);
@@ -553,22 +693,19 @@ function renderChart(rows){
       ctx.fillText(lbl,padL+4,y(lim)-4);
     });
   }
-  // projection (dashed) from last actual point to cycle end
   const lastP=pts[pts.length-1];
   ctx.strokeStyle="#58a6ff";ctx.lineWidth=1.5;ctx.setLineDash([5,4]);
-  ctx.beginPath();ctx.moveTo(x(lastP.ts),y(valAt(lastP.cum)));ctx.lineTo(x(cycleEndTs),y(projEnd));ctx.stroke();ctx.setLineDash([]);
-  ctx.beginPath();ctx.arc(x(cycleEndTs),y(projEnd),3,0,7);ctx.fillStyle="#58a6ff";ctx.fill();
-  // actual cumulative line + area
+  ctx.beginPath();ctx.moveTo(x(lastP.ts),y(valAt(lastP.cum)));ctx.lineTo(x(c.cycleEndTs),y(projEnd));ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(x(c.cycleEndTs),y(projEnd),3,0,7);ctx.fillStyle="#58a6ff";ctx.fill();
   const grad=ctx.createLinearGradient(0,padT,0,padT+H);grad.addColorStop(0,"rgba(255,194,51,.26)");grad.addColorStop(1,"rgba(255,194,51,0)");
   ctx.beginPath();pts.forEach((p,i)=>{const px=x(p.ts),py=y(valAt(p.cum));i?ctx.lineTo(px,py):ctx.moveTo(px,py);});
   ctx.lineTo(x(lastP.ts),padT+H);ctx.lineTo(x(pts[0].ts),padT+H);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
   ctx.beginPath();ctx.strokeStyle="#ffc233";ctx.lineWidth=2;
   pts.forEach((p,i)=>{const px=x(p.ts),py=y(valAt(p.cum));i?ctx.lineTo(px,py):ctx.moveTo(px,py);});ctx.stroke();
   pts.forEach(p=>{ctx.beginPath();ctx.arc(x(p.ts),y(valAt(p.cum)),3,0,7);ctx.fillStyle="#ffc233";ctx.fill();ctx.strokeStyle="#0e1117";ctx.lineWidth=1.5;ctx.stroke();});
-  // x labels
   ctx.fillStyle="#5b6675";ctx.font="10px sans-serif";ctx.textAlign="center";
   ctx.fillText(shortDate(xmin),x(xmin),padT+H+18);
-  ctx.textAlign="right";ctx.fillText("cycle end "+shortDate(cycleEndTs),cssW-padR,padT+H+18);
+  ctx.textAlign="right";ctx.fillText("cycle end "+shortDate(c.cycleEndTs),cssW-padR,padT+H+18);
 }
 function drawYGrid(ctx,padL,padR,cssW,padT,H,maxV,fmtFn){
   ctx.strokeStyle="#222c3a";ctx.fillStyle="#5b6675";ctx.font="11px ui-monospace,monospace";ctx.textAlign="right";
@@ -579,17 +716,25 @@ function drawYGrid(ctx,padL,padR,cssW,padT,H,maxV,fmtFn){
 
 function render(){
   lastRows=withRunningAvg(computeIntervals());
-  renderCards(lastRows);renderCycle(lastRows);renderTable(lastRows);renderChart(lastRows);
+  renderInsights(lastRows);renderCycle(lastRows);renderCards(lastRows);
+  renderHistory(lastRows);renderTable(lastRows);renderChart(lastRows);
 }
 
 /* ----- add ----- */
 function resetForm(){$("#inReading").value="";$("#inNote").value="";$("#inWhen").value=localInput(new Date());
   $("#inCycle").checked=false;$("#inCycleWrap").classList.remove("on");refreshAddHint();}
 function refreshAddHint(){
-  const last=[...state.readings].sort((a,b)=>a.ts-b.ts).slice(-1)[0];
-  $("#addHint").textContent=last
-    ?`Last reading: ${fmt(last.value)} kWh on ${prettyDate(last.ts)}. Tick the box if this is your billing meter-read.`
-    :"This is your first reading — it sets the baseline. Tick the box if it is also your billing-cycle start.";
+  const sorted=[...state.readings].sort((a,b)=>a.ts-b.ts), last=sorted.slice(-1)[0];
+  const inp=$("#inReading");
+  if(!last){ inp.placeholder="e.g. 14820.5";
+    $("#addHint").textContent="This is your first reading — it sets the baseline. Tick the box if it is also your billing-cycle start."; return; }
+  // expected value hint based on lifetime pace
+  const rows=computeIntervals(), valid=rows.filter(x=>x.daily!=null);
+  const avg=valid.length?valid.reduce((a,b)=>a+b.daily,0)/valid.length:null;
+  if(avg){ const daysSince=(Date.now()-last.ts)/86400000;
+    inp.placeholder="≈ "+fmt(last.value+avg*daysSince,0); }
+  else inp.placeholder="> "+fmt(last.value,1);
+  $("#addHint").textContent=`Last reading: ${fmt(last.value)} kWh on ${prettyDate(last.ts)}. Tick the box if this is your billing meter-read.`;
 }
 $("#inCycle").addEventListener("change",e=>$("#inCycleWrap").classList.toggle("on",e.target.checked));
 $("#btnAdd").onclick=()=>{
@@ -630,8 +775,17 @@ dlgEdit.addEventListener("close",()=>{editingId=null;render();});
 document.querySelectorAll(".seg [data-metric]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".seg [data-metric]").forEach(x=>x.classList.remove("active"));
   b.classList.add("active");chartMetric=b.dataset.metric;renderChart(lastRows);});
-/* re-render chart when its section is opened (canvas needs visible width) */
 $("#secTrend").addEventListener("toggle",e=>{ if(e.target.open) requestAnimationFrame(()=>renderChart(lastRows)); });
+
+/* ----- remember collapsed/expanded sections (UI only, not part of export) ----- */
+(function(){
+  let ui={}; try{ui=JSON.parse(localStorage.getItem(UI_KEY)||"{}");}catch(e){}
+  document.querySelectorAll("details.sec").forEach(d=>{
+    const k=d.dataset.sec;
+    if(k in ui) d.open=!!ui[k];
+    d.addEventListener("toggle",()=>{ ui[k]=d.open; localStorage.setItem(UI_KEY,JSON.stringify(ui)); });
+  });
+})();
 
 /* ----- settings ----- */
 const dlg=$("#dlgSettings");
@@ -651,7 +805,7 @@ $("#btnSaveSettings").onclick=()=>{const s=state.settings;
 $("#btnClearAll").onclick=()=>{if(confirm("Delete ALL readings? This cannot be undone.")){
   state.readings=[];save();render();refreshAddHint();dlg.close();toast("All data cleared");}};
 
-/* ----- export / import ----- */
+/* ----- export / import (schema unchanged: {settings, readings}) ----- */
 $("#btnExport").onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
   a.download="meter-readings-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("Exported JSON backup");};
